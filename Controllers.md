@@ -16,14 +16,16 @@
 
 **Фильтры**
 
-    class ExampleController extends BaseController
-      @beforeFilter 'filter1'
-      @beforeFilter 'filter2', { only: => ['index'] }
-      
-      index: ->
-        ...
-      filter1: ->
-      filter2: ->
+```coffeescript
+class ExampleController extends BaseController
+  @beforeFilter 'filter1'
+  @beforeFilter 'filter2', { only: => ['index'] }
+  
+  index: ->
+    ...
+  filter1: ->
+  filter2: ->
+```
 
 Для действия `index` сначала отработает `filter1`, за ним `filter2`, а уже только после этого будет вызван сам метод индекс.
 
@@ -43,19 +45,21 @@
 
 Что бы избежать такой ситуации, методы фильтра или действия должны вернуть `false`, в этом случае поток выполнения будет остановлен, и что бы его восстановить, необходимо вызвать `@next()`.
 
-    ApplicationHelper =
-      
-      findCurrentUser: ->
-        if @request.cookies.email and @request.cookies.password
-          user = {
-            email: @request.cookies.email
-            password: @request.cookies.password
-          }
-          User.findOne user, (err, user) =>
-            @setCurrentUser user if not err and user
-            @next()
-          return false
-        return true
+```coffeescript
+ApplicationHelper =
+  
+  findCurrentUser: ->
+    if @request.cookies.email and @request.cookies.password
+      user = {
+        email: @request.cookies.email
+        password: @request.cookies.password
+      }
+      User.findOne user, (err, user) =>
+        @setCurrentUser user if not err and user
+        @next()
+      return false
+    return true
+```
 
 Данный [хелпер](../blob/master/app/helpers/application.coffee) подключается в [ApplicationController](../blob/master/app/web/controllers/application.coffee), а метод `findCurrentUser` в `ApplicationController`'е передается в `beforeFilter`. В методе если нужен запрос к бд, то сам метод вернет `false`, что остановит поток выполнения, а восстановится он только после запуска функции `next` в колбеке, если запрос не нужен, то посылается `true` и выполнение продолжится автоматически.
 
@@ -66,11 +70,13 @@
 
 Данный метод попытается отрендерить файл в папке [views](../tree/master/app/web/views) по следующему пути: `[controller_name]/[action].jade`.
 
-    class HomeController extends ApplicationController
-      
-      index: ->
-        @title = "Home"
-        return true
+```coffeescript
+class HomeController extends ApplicationController
+  
+  index: ->
+    @title = "Home"
+    return true
+```
 
 В данном контроллере, который обрабатывает `/` путь, всего лишь задается заголовок страницы, все остальное происходит автоматически.
 
